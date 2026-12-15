@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#202b40;font-family:Arial,sans-serif}
+header{background:#244d91;color:white;padding:23px 18px;border-radius:0 0 25px 25px}
+header h2{margin:0 0 7px}
+header p{margin:0;color:#dce8ff}
+main{padding:18px;padding-bottom:85px}
+.card{background:white;padding:17px;border-radius:16px;margin-bottom:14px;box-shadow:0 3px 12px #00000009}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:white;border-radius:15px;padding:17px 10px;text-align:center;cursor:pointer;border:1px solid #e8edf5}
+.tile b{display:block;margin-top:8px}
+button{background:#244d91;color:white;border:0;padding:11px 16px;border-radius:10px;cursor:pointer}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d5dce8;border-radius:9px;margin:7px 0 12px;font-size:15px}
+nav{position:fixed;bottom:0;background:white;width:100%;display:flex;justify-content:space-around;padding:13px 4px;box-shadow:0 -3px 12px #0001}
+nav span{font-size:12px;cursor:pointer;text-align:center}
+h3{margin-top:5px}
+.small{color:#78859a;font-size:13px}
+.hidden{display:none}
+.note{white-space:pre-wrap;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+<h2>StudyMate 📚</h2>
+<p>Learn smarter, achieve more.</p>
+<p id="date" style="margin-top:12px"></p>
+</header>
+
+<main>
+<section id="home">
+<div class="card">
+<h3>Welcome, Student!</h3>
+<p class="small">Your personal study dashboard.</p>
+<div class="grid">
+<div><h2 id="count">0</h2><p class="small">Saved Notes</p></div>
+<div><h2 id="done">0</h2><p class="small">Quizzes Completed</p></div>
+</div>
+</div>
+<h3>Quick Access</h3>
+<div class="grid">
+<div class="tile" onclick="show('notes')">📝<b>My Notes</b></div>
+<div class="tile" onclick="show('add')">➕<b>Add Notes</b></div>
+<div class="tile" onclick="show('quiz')">🧠<b>Quiz</b></div>
+<div class="tile" onclick="show('timer')">⏱️<b>Study Timer</b></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>Today's Goal</h3>
+<p>Focus on learning something new today.</p>
+</div>
+</section>
+
+<section id="add" class="hidden">
+<div class="card">
+<h3>Add New Note</h3>
+<label>Subject</label>
+<input id="subject" placeholder="e.g. Soil Science">
+<label>Topic</label>
+<input id="topic" placeholder="Topic name">
+<label>Note / Explanation</label>
+<textarea id="content" rows="7" placeholder="Write your notes here..."></textarea>
+<button onclick="saveNote()">Save Note</button>
+</div>
+</section>
+
+<section id="notes" class="hidden">
+<h3>My Notes</h3>
+<input id="search" placeholder="Search notes..." oninput="renderNotes()">
+<div id="noteList"></div>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="card">
+<h3>Quick Quiz</h3>
+<p id="question">What is the basic unit of soil structure?</p>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button onclick="nextQuestion()">Next Question</button>
+</div>
+</section>
+
+<section id="timer" class="hidden">
+<div class="card" style="text-align:center">
+<h3>Study Timer</h3>
+<h1 id="clock" style="font-size:55px">25:00</h1>
+<input id="minutes" type="number" value="25" min="1" max="180">
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
+<p class="small">Focus on your studies without distraction.</p>
+</div>
+</section>
+</main>
+
+<nav>
+<span onclick="show('home')">🏠<br>Home</span>
+<span onclick="show('notes')">📝<br>Notes</span>
+<span onclick="show('add')">➕<br>Add</span>
+<span onclick="show('quiz')">🧠<br>Quiz</span>
+<span onclick="show('timer')">⏱️<br>Timer</span>
+</nav>
+
+<script>
+let notes=JSON.parse(localStorage.getItem('studyNotes')||'[]');
+let completed=0;
+let questions=[
+{q:"What is the basic unit of soil structure?",a:["Peds","Texture","Sand","Clay"],c:0},
+{q:"Which soil has the largest particles?",a:["Clay","Silt","Sand","Loam"],c:2},
+{q:"What is the scientific study of soil called?",a:["Agronomy","Pedology","Ecology","Botany"],c:1},
+{q:"Which instrument measures soil water tension?",a:["Thermometer","Tensiometer","Barometer","Hygrometer"],c:1}
+];
+let qi=0,answered=false,seconds=1500,interval=null;
+
+document.getElementById('date').textContent=new Date().toDateString();
+
+function show(id){
+document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='notes')renderNotes();
+}
+
+function saveNote(){
+let s=subject.value.trim(),t=topic.value.trim(),c=content.value.trim();
+if(!s||!t||!c){alert('Please fill all fields');return;}
+notes.push({s,t,c});
+localStorage.setItem('studyNotes',JSON.stringify(notes));
+subject.value=topic.value=content.value='';
+update();
+alert('Note saved!');
+show('notes');
+}
+
+function renderNotes(){
+let q=document.getElementById('search').value.toLowerCase();
+let list=document.getElementById('noteList');
+list.innerHTML='';
+notes.forEach((n,i)=>{
+if((n.s+n.t+n.c).toLowerCase().includes(q)){
+let d=document.createElement('div');
+d.className='card';
+let h=document.createElement('h3');h.textContent=n.t;
+let sub=document.createElement('p');sub.className='small';sub.textContent=n.s;
+let p=document.createElement('p');p.className='note';p.textContent=n.c;
+let b=document.createElement('button');b.textContent='Delete';
+b.onclick=()=>{if(confirm('Delete this note?')){notes.splice(i,1);localStorage.setItem('studyNotes',JSON.stringify(notes));update();renderNotes();}};
+d.append(h,sub,p,b);list.append(d);
+}
+});
+}
+
+function update(){
+document.getElementById('count').textContent=notes.length;
+document.getElementById('done').textContent=completed;
+}
+function loadQuestion(){
+answered=false;
+let q=questions[qi];
+document.getElementById('question').textContent=q.q;
+document.getElementById('feedback').textContent='';
+let a=document.getElementById('answers');a.innerHTML='';
+q.a.forEach((v,i)=>{
+let b=document.createElement('button');
+b.textContent=v;b.style.display='block';b.style.margin='10px 0';b.style.width='100%';
+b.onclick=()=>{
+if(answered)return;
+answered=true;
+document.getElementById('feedback').textContent=i===q.c?'Correct!':'Incorrect. Correct answer: '+q.a[q.c];
+if(i===q.c)completed++;
+update();
+};
+a.append(b);
+});
+}
+function nextQuestion(){qi=(qi+1)%questions.length;loadQuestion();}
+
+function displayTime(){
+document.getElementById('clock').textContent=
+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+}
+function startTimer(){
+if(interval)return;
+if(seconds<=0)seconds=Number(minutes.value)*60;
+interval=setInterval(()=>{
+if(seconds>0){seconds--;displayTime();}
+else{pauseTimer();alert('Study session completed!');}
+},1000);
+}
+function pauseTimer(){clearInterval(interval);interval=null;}
+function resetTimer(){pauseTimer();seconds=Number(minutes.value)*60;displayTime();}
+
+update();loadQuestion();displayTime();
+</script>
+</body>
+</html>
