@@ -26,7 +26,7 @@ border-radius:0 0 25px 25px;
 header h2{margin:0 0 7px}
 header p{margin:5px 0;color:#dce8ff}
 
-main{padding:18px;padding-bottom:90px}
+main{padding:18px;padding-bottom:100px}
 
 .card{
 background:white;
@@ -64,11 +64,7 @@ margin:4px 2px;
 font-size:14px;
 }
 
-button:disabled{
-opacity:.45;
-cursor:not-allowed;
-}
-
+button:disabled{opacity:.45;cursor:not-allowed}
 input,textarea,select{
 width:100%;
 padding:12px;
@@ -86,22 +82,22 @@ background:white;
 width:100%;
 display:flex;
 justify-content:space-around;
-padding:13px 4px;
+padding:10px 2px;
 box-shadow:0 -3px 12px #0001;
 z-index:10;
 }
 
 nav span{
-font-size:12px;
+font-size:11px;
 cursor:pointer;
 text-align:center;
+flex:1;
 }
 
 h3{margin-top:5px}
 .small{color:#78859a;font-size:13px}
 .hidden{display:none!important}
 .note{white-space:pre-wrap;line-height:1.7}
-
 .answer-box{
 background:#f2f5fa;
 padding:14px;
@@ -110,14 +106,49 @@ line-height:1.7;
 white-space:pre-wrap;
 margin:12px 0;
 }
-
 .correct{background:#198754}
 .wrong,.delete-btn{background:#c0392b}
-
+.favorite{background:#e7a900;color:#202b40}
+.edit-btn{background:#53677f}
+.secondary{background:#68788d}
 hr{
 border:0;
 border-top:1px solid #e8edf5;
 margin:18px 0;
+}
+.badge{
+display:inline-block;
+padding:5px 9px;
+border-radius:20px;
+background:#edf2fa;
+color:#244d91;
+font-size:12px;
+margin:3px 0;
+}
+.done-task{opacity:.6}
+.done-task .task-title{text-decoration:line-through}
+.flashcard{
+min-height:210px;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+font-size:19px;
+line-height:1.6;
+padding:25px;
+background:#f2f5fa;
+border:2px solid #dce5f3;
+border-radius:16px;
+white-space:pre-wrap;
+cursor:pointer;
+}
+.stat{font-size:25px;font-weight:bold}
+.empty{
+text-align:center;
+padding:22px;
+color:#78859a;
+background:white;
+border-radius:12px;
 }
 </style>
 </head>
@@ -128,6 +159,7 @@ margin:18px 0;
 <h2>StudyMate 📚</h2>
 <p>Learn smarter, achieve more.</p>
 <p>Developed by Shadman Sakib</p>
+<p>version 1.1<p>
 <p id="date" style="margin-top:12px"></p>
 </header>
 
@@ -142,38 +174,55 @@ margin:18px 0;
 
 <div class="grid">
 <div>
-<h2 id="count">0</h2>
+<h2 class="stat" id="count">0</h2>
 <p class="small">Saved Notes</p>
 </div>
-
 <div>
-<h2 id="done">0</h2>
+<h2 class="stat" id="done">0</h2>
 <p class="small">Quizzes Completed</p>
+</div>
+</div>
+
+<div class="grid">
+<div>
+<h2 class="stat" id="favoriteCount">0</h2>
+<p class="small">Favorite Notes</p>
+</div>
+<div>
+<h2 class="stat" id="taskCount">0</h2>
+<p class="small">Pending Tasks</p>
 </div>
 </div>
 </div>
 
 <h3>Quick Access</h3>
-
 <div class="grid">
 <div class="tile" data-page="notes">📝<b>My Notes</b></div>
 <div class="tile" data-page="add">➕<b>Add Notes</b></div>
-<div class="tile" data-page="quiz">🧠<b>Quiz</b></div>
+<div class="tile" data-page="quiz">🧠<b>Advanced Quiz</b></div>
+<div class="tile" data-page="flashcards">🃏<b>Flashcards</b></div>
+<div class="tile" data-page="planner">📅<b>Study Planner</b></div>
+<div class="tile" data-page="exams">🎯<b>Exam Countdown</b></div>
 <div class="tile" data-page="timer">⏱️<b>Study Timer</b></div>
 </div>
 
 <div class="card" style="margin-top:16px">
-<h3>Today's Goal</h3>
-<p>Focus on learning something new today.</p>
+<h3>Upcoming Exams</h3>
+<div id="homeExams" class="small">No exams added yet.</div>
+</div>
+
+<div class="card">
+<h3>Today's Study Plan</h3>
+<div id="homeTasks" class="small">No tasks added yet.</div>
 </div>
 
 </section>
 
-<!-- ADD NOTES -->
-<section id="add" class="hidden">
 
+<!-- ADD / EDIT NOTES -->
+<section id="add" class="hidden">
 <div class="card">
-<h3>Add New Note</h3>
+<h3 id="noteFormTitle">Add New Note</h3>
 
 <label>Subject</label>
 <input id="subject" placeholder="e.g. Soil Science">
@@ -185,31 +234,43 @@ margin:18px 0;
 <textarea id="content" rows="7" placeholder="Write your notes here..."></textarea>
 
 <button id="saveBtn">Save Note</button>
+<button id="cancelEditBtn" class="secondary hidden">Cancel Edit</button>
 <p id="saveMessage" class="small"></p>
-
 </div>
 </section>
 
+
 <!-- NOTES -->
 <section id="notes" class="hidden">
-
 <h3>My Notes</h3>
 <input id="search" placeholder="Search notes...">
-<div id="noteList"></div>
 
+<div class="grid" style="margin-bottom:12px">
+<button id="allNotesBtn">All Notes</button>
+<button id="favoriteNotesBtn" class="favorite">★ Favorites</button>
+</div>
+
+<div id="noteList"></div>
 </section>
 
-<!-- QUIZ -->
+
+<!-- ADVANCED QUIZ -->
 <section id="quiz" class="hidden">
-
 <div class="card">
-
-<h3>Self-Test Quiz</h3>
-<p class="small">Test your memory using your saved notes.</p>
+<h3>Advanced Self-Test Quiz</h3>
+<p class="small">Questions are generated from your saved notes. Write your own answers.</p>
 
 <label>Choose Subject</label>
 <select id="quizSubject">
 <option value="all">All Subjects</option>
+</select>
+
+<label>Number of Questions</label>
+<select id="questionCount">
+<option value="5">5 Questions</option>
+<option value="10">10 Questions</option>
+<option value="15">15 Questions</option>
+<option value="all">All Available Questions</option>
 </select>
 
 <button id="generateBtn">Generate Quiz</button>
@@ -217,9 +278,7 @@ margin:18px 0;
 <p id="quizInfo" class="small">Your saved notes will be used to create questions.</p>
 
 <div id="quizArea" class="hidden">
-
 <hr>
-
 <p id="progress" class="small"></p>
 <h3 id="question"></h3>
 
@@ -229,39 +288,105 @@ margin:18px 0;
 <button id="showAnswerBtn">Show Answer</button>
 
 <div id="answerArea" class="hidden">
-
 <h4>Answer from your Notes:</h4>
 <div id="correctAnswer" class="answer-box"></div>
-
 <p class="small">Compare your answer with the note and mark yourself.</p>
-
 <button id="correctBtn" class="correct">Correct</button>
 <button id="wrongBtn" class="wrong">Wrong</button>
-
 </div>
 
 <p id="feedback"></p>
 <button id="nextBtn" disabled>Next Question</button>
-
 </div>
 
 <div id="resultArea" class="hidden">
-
 <h3>Quiz Completed!</h3>
 <h2 id="score"></h2>
 <p id="resultMessage"></p>
 <button id="retryBtn">Try Again</button>
-
 </div>
-
 </div>
 </section>
 
+
+<!-- FLASHCARDS -->
+<section id="flashcards" class="hidden">
+<div class="card">
+<h3>Flashcards</h3>
+<p class="small">Revise your notes using question and answer cards.</p>
+
+<label>Choose Subject</label>
+<select id="flashSubject">
+<option value="all">All Subjects</option>
+</select>
+
+<button id="loadCardsBtn">Load Flashcards</button>
+
+<div id="flashArea" class="hidden">
+<p id="flashProgress" class="small"></p>
+<div id="flashCard" class="flashcard">Tap to reveal answer</div>
+<p class="small" style="text-align:center">Tap the card to flip it.</p>
+
+<div style="text-align:center;margin-top:12px">
+<button id="prevCardBtn" class="secondary">Previous</button>
+<button id="flipCardBtn">Flip Card</button>
+<button id="nextCardBtn">Next</button>
+</div>
+</div>
+
+<p id="flashInfo" class="small">Add notes first to create flashcards.</p>
+</div>
+</section>
+
+
+<!-- DAILY PLANNER -->
+<section id="planner" class="hidden">
+<div class="card">
+<h3>Daily Study Planner</h3>
+
+<label>Study Task</label>
+<input id="taskInput" placeholder="e.g. Revise Soil Physics">
+
+<label>Date</label>
+<input id="taskDate" type="date">
+
+<label>Time (optional)</label>
+<input id="taskTime" type="time">
+
+<button id="addTaskBtn">Add Task</button>
+<p id="taskMessage" class="small"></p>
+</div>
+
+<h3>Your Study Tasks</h3>
+<label>Show tasks for</label>
+<input id="plannerDate" type="date">
+<div id="taskList"></div>
+</section>
+
+
+<!-- EXAM COUNTDOWN -->
+<section id="exams" class="hidden">
+<div class="card">
+<h3>Exam Countdown</h3>
+
+<label>Exam Name</label>
+<input id="examName" placeholder="e.g. Soil Science Final">
+
+<label>Exam Date</label>
+<input id="examDate" type="date">
+
+<button id="addExamBtn">Add Exam</button>
+<p id="examMessage" class="small"></p>
+</div>
+
+<h3>My Exams</h3>
+<div id="examList"></div>
+</section>
+
+
 <!-- TIMER -->
 <section id="timer" class="hidden">
-
 <div class="card" style="text-align:center">
-
 <h3>Study Timer</h3>
 <h1 id="clock" style="font-size:55px">25:00</h1>
 
@@ -273,108 +398,199 @@ margin:18px 0;
 <button id="resetBtn">Reset</button>
 
 <p id="timerMessage" class="small">Focus on your studies without distraction.</p>
-
 </div>
 </section>
 
 </main>
 
+
 <!-- NAVIGATION -->
 <nav>
 <span data-page="home">🏠<br>Home</span>
 <span data-page="notes">📝<br>Notes</span>
-<span data-page="add">➕<br>Add</span>
 <span data-page="quiz">🧠<br>Quiz</span>
+<span data-page="flashcards">🃏<br>Cards</span>
+<span data-page="planner">📅<br>Plan</span>
+<span data-page="exams">🎯<br>Exams</span>
 <span data-page="timer">⏱️<br>Timer</span>
 </nav>
 
+
 <script>
 
-// ==========================
-// DATA
-// ==========================
+// =====================================
+// BASIC HELPERS
+// =====================================
 
 const $ = id => document.getElementById(id);
 
-let notes = [];
-let completed = 0;
+function makeId(prefix){
+return prefix + '-' + Date.now() + '-' + Math.floor(Math.random()*100000);
+}
+
+function saveStorage(key,value){
+try{
+localStorage.setItem(key,JSON.stringify(value));
+return true;
+}catch(error){
+alert('Could not save data. Browser storage may be full.');
+return false;
+}
+}
+
+function loadStorage(key,fallback){
+try{
+const data = JSON.parse(localStorage.getItem(key) || 'null');
+return data === null ? fallback : data;
+}catch(error){
+return fallback;
+}
+}
+
+function todayString(){
+const d = new Date();
+const offset = d.getTimezoneOffset();
+return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+}
+
+function escapeText(value){
+return String(value ?? '');
+}
+
+
+// =====================================
+// DATA
+// =====================================
+
+let notes = loadStorage('studyNotes',[]);
+if(!Array.isArray(notes)) notes = [];
+
+let completed = Number(localStorage.getItem('quizCompleted') || 0);
+if(!Number.isFinite(completed)) completed = 0;
+
+let tasks = loadStorage('studyPlanner',[]);
+if(!Array.isArray(tasks)) tasks = [];
+
+let exams = loadStorage('studyExams',[]);
+if(!Array.isArray(exams)) exams = [];
+
+
+// Give old notes IDs and favorite property.
+// Existing subject/topic/content data remains unchanged.
+let changedNotes = false;
+
+notes = notes.map((n,index)=>{
+if(!n || typeof n !== 'object') return null;
+
+const updated = {...n};
+
+if(!updated.id){
+updated.id = makeId('note');
+changedNotes = true;
+}
+
+if(typeof updated.f !== 'boolean'){
+updated.f = false;
+changedNotes = true;
+}
+
+return updated;
+}).filter(Boolean);
+
+if(changedNotes){
+saveStorage('studyNotes',notes);
+}
+
+
+// =====================================
+// APP STATE
+// =====================================
+
+let editingNoteId = null;
+let showingFavorites = false;
 
 let quizQuestions = [];
 let qi = 0;
 let score = 0;
 let marked = false;
 
+let flashcards = [];
+let flashIndex = 0;
+let flashFlipped = false;
+
 let seconds = 1500;
 let interval = null;
 
 
-// ==========================
-// LOAD SAVED DATA
-// ==========================
-
-try {
-
-notes = JSON.parse(localStorage.getItem('studyNotes') || '[]');
-
-if(!Array.isArray(notes)) notes = [];
-
-completed = Number(localStorage.getItem('quizCompleted') || 0);
-
-if(!Number.isFinite(completed)) completed = 0;
-
-} catch(error) {
-
-notes = [];
-completed = 0;
-
-}
-
-
-// ==========================
+// =====================================
 // INITIAL SETUP
-// ==========================
+// =====================================
 
 $('date').textContent = new Date().toDateString();
 
+$('taskDate').value = todayString();
+$('plannerDate').value = todayString();
+
 updateDashboard();
 loadSubjects();
+loadFlashSubjects();
 displayTime();
+renderHomeTasks();
+renderHomeExams();
 
 
-// ==========================
+// =====================================
 // NAVIGATION
-// ==========================
+// =====================================
 
-document.querySelectorAll('[data-page]').forEach(item => {
-
-item.addEventListener('click', () => {
-
+document.querySelectorAll('[data-page]').forEach(item=>{
+item.addEventListener('click',()=>{
 showPage(item.dataset.page);
-
 });
-
 });
 
 function showPage(id){
 
-document.querySelectorAll('main section').forEach(section => {
+document.querySelectorAll('main section').forEach(section=>{
 section.classList.add('hidden');
 });
 
 $(id).classList.remove('hidden');
 
 if(id === 'notes') renderNotes();
-
 if(id === 'quiz') loadSubjects();
+if(id === 'flashcards') loadFlashSubjects();
+if(id === 'planner') renderTasks();
+if(id === 'exams') renderExams();
+if(id === 'home'){
+updateDashboard();
+renderHomeTasks();
+renderHomeExams();
+}
 
 }
 
 
-// ==========================
-// SAVE NOTES
-// ==========================
+// =====================================
+// DASHBOARD
+// =====================================
+
+function updateDashboard(){
+
+$('count').textContent = notes.length;
+$('done').textContent = completed;
+$('favoriteCount').textContent = notes.filter(n=>n.f).length;
+$('taskCount').textContent = tasks.filter(t=>!t.done).length;
+
+}
+
+
+// =====================================
+// ADD / EDIT NOTES
+// =====================================
 
 $('saveBtn').addEventListener('click',saveNote);
+$('cancelEditBtn').addEventListener('click',cancelEdit);
 
 function saveNote(){
 
@@ -387,45 +603,128 @@ alert('Please fill all fields.');
 return;
 }
 
-const newNote = {s:s,t:t,c:c};
+if(editingNoteId){
+
+const index = notes.findIndex(n=>n.id === editingNoteId);
+
+if(index === -1){
+alert('Note not found.');
+cancelEdit();
+return;
+}
+
+const oldNote = notes[index];
+
+notes[index] = {
+...oldNote,
+s:s,
+t:t,
+c:c
+};
+
+if(!saveStorage('studyNotes',notes)){
+notes[index] = oldNote;
+return;
+}
+
+$('saveMessage').textContent = 'Note updated successfully!';
+
+}else{
+
+const newNote = {
+id:makeId('note'),
+s:s,
+t:t,
+c:c,
+f:false
+};
 
 notes.push(newNote);
 
-try {
-
-localStorage.setItem('studyNotes',JSON.stringify(notes));
-
-} catch(error) {
-
+if(!saveStorage('studyNotes',notes)){
 notes.pop();
-alert('Unable to save note. Please check browser storage.');
 return;
-
 }
+
+$('saveMessage').textContent = 'Note saved successfully!';
+}
+
+editingNoteId = null;
 
 $('subject').value = '';
 $('topic').value = '';
 $('content').value = '';
-$('saveMessage').textContent = 'Note saved successfully!';
+
+$('noteFormTitle').textContent = 'Add New Note';
+$('saveBtn').textContent = 'Save Note';
+$('cancelEditBtn').classList.add('hidden');
 
 updateDashboard();
 loadSubjects();
+loadFlashSubjects();
 
 showPage('notes');
+renderNotes();
 
 }
 
 
-// ==========================
-// SEARCH NOTES
-// ==========================
+function editNote(id){
+
+const n = notes.find(note=>note.id === id);
+if(!n) return;
+
+editingNoteId = id;
+
+$('subject').value = n.s;
+$('topic').value = n.t;
+$('content').value = n.c;
+
+$('noteFormTitle').textContent = 'Edit Note';
+$('saveBtn').textContent = 'Update Note';
+$('cancelEditBtn').classList.remove('hidden');
+$('saveMessage').textContent = '';
+
+showPage('add');
+
+}
+
+
+function cancelEdit(){
+
+editingNoteId = null;
+
+$('subject').value = '';
+$('topic').value = '';
+$('content').value = '';
+
+$('noteFormTitle').textContent = 'Add New Note';
+$('saveBtn').textContent = 'Save Note';
+$('cancelEditBtn').classList.add('hidden');
+$('saveMessage').textContent = '';
+
+}
+
+
+// =====================================
+// SEARCH AND DISPLAY NOTES
+// =====================================
 
 $('search').addEventListener('input',renderNotes);
 
+$('allNotesBtn').addEventListener('click',()=>{
+showingFavorites = false;
+$('allNotesBtn').disabled = true;
+$('favoriteNotesBtn').disabled = false;
+renderNotes();
+});
 
-// ==========================
-// DISPLAY NOTES
-// ==========================
+$('favoriteNotesBtn').addEventListener('click',()=>{
+showingFavorites = true;
+$('allNotesBtn').disabled = false;
+$('favoriteNotesBtn').disabled = true;
+renderNotes();
+});
 
 function renderNotes(){
 
@@ -434,16 +733,31 @@ const list = $('noteList');
 
 list.innerHTML = '';
 
-if(notes.length === 0){
+let filtered = notes.filter(n=>{
+const text = (n.s+' '+n.t+' '+n.c).toLowerCase();
+return text.includes(query);
+});
 
-list.textContent = 'No notes available. Add your first note.';
+if(showingFavorites){
+filtered = filtered.filter(n=>n.f);
+}
+
+filtered.sort((a,b)=>Number(b.f)-Number(a.f));
+
+if(filtered.length === 0){
+
+const empty = document.createElement('div');
+empty.className = 'empty';
+empty.textContent = showingFavorites
+? 'No favorite notes yet.'
+: 'No notes found. Add your first note.';
+
+list.appendChild(empty);
 return;
 
 }
 
-notes.forEach((n,index)=>{
-
-if(!(n.s+n.t+n.c).toLowerCase().includes(query)) return;
+filtered.forEach(n=>{
 
 const card = document.createElement('div');
 card.className = 'card';
@@ -459,19 +773,22 @@ const content = document.createElement('p');
 content.className = 'note';
 content.textContent = n.c;
 
+const favoriteBtn = document.createElement('button');
+favoriteBtn.textContent = n.f ? '★ Favorited' : '☆ Favorite';
+favoriteBtn.className = 'favorite';
+favoriteBtn.onclick = ()=>toggleFavorite(n.id);
+
+const editBtn = document.createElement('button');
+editBtn.textContent = 'Edit';
+editBtn.className = 'edit-btn';
+editBtn.onclick = ()=>editNote(n.id);
+
 const del = document.createElement('button');
 del.textContent = 'Delete';
 del.className = 'delete-btn';
-del.type = 'button';
+del.onclick = ()=>deleteNote(n.id);
 
-// DIRECT DELETE CLICK HANDLER
-del.onclick = function(){
-
-deleteNote(index);
-
-};
-
-card.append(title,subject,content,del);
+card.append(title,subject,content,favoriteBtn,editBtn,del);
 list.appendChild(card);
 
 });
@@ -479,13 +796,37 @@ list.appendChild(card);
 }
 
 
-// ==========================
-// DELETE NOTE
-// ==========================
+// =====================================
+// FAVORITE NOTES
+// =====================================
 
-function deleteNote(index){
+function toggleFavorite(id){
 
-if(!Number.isInteger(index) || index < 0 || index >= notes.length){
+const index = notes.findIndex(n=>n.id === id);
+if(index === -1) return;
+
+notes[index].f = !notes[index].f;
+
+if(!saveStorage('studyNotes',notes)){
+notes[index].f = !notes[index].f;
+return;
+}
+
+updateDashboard();
+renderNotes();
+
+}
+
+
+// =====================================
+// DELETE NOTES
+// =====================================
+
+function deleteNote(id){
+
+const index = notes.findIndex(n=>n.id === id);
+
+if(index === -1){
 alert('Note not found!');
 return;
 }
@@ -495,51 +836,28 @@ return;
 }
 
 const backup = [...notes];
-
 notes.splice(index,1);
 
-try {
-
-localStorage.setItem('studyNotes',JSON.stringify(notes));
+if(!saveStorage('studyNotes',notes)){
+notes = backup;
+return;
+}
 
 updateDashboard();
 loadSubjects();
-renderNotes();
-
-alert('Note deleted successfully!');
-
-} catch(error) {
-
-notes = backup;
-
-alert('Delete failed! Storage error.');
-
+loadFlashSubjects();
 renderNotes();
 
 }
 
-}
 
+// =====================================
+// SUBJECT LISTS
+// =====================================
 
-// ==========================
-// DASHBOARD
-// ==========================
+function fillSubjectSelect(selectId){
 
-function updateDashboard(){
-
-$('count').textContent = notes.length;
-$('done').textContent = completed;
-
-}
-
-
-// ==========================
-// QUIZ SUBJECTS
-// ==========================
-
-function loadSubjects(){
-
-const select = $('quizSubject');
+const select = $(selectId);
 const current = select.value || 'all';
 
 select.innerHTML = '';
@@ -547,33 +865,33 @@ select.innerHTML = '';
 const all = document.createElement('option');
 all.value = 'all';
 all.textContent = 'All Subjects';
-
 select.appendChild(all);
 
-const subjects = [...new Set(notes.map(n=>n.s))];
+const subjects = [...new Set(notes.map(n=>n.s).filter(Boolean))];
 
 subjects.forEach(s=>{
-
 const option = document.createElement('option');
 option.value = s;
 option.textContent = s;
-
 select.appendChild(option);
-
 });
 
-if(subjects.includes(current)){
-select.value = current;
-}else{
-select.value = 'all';
-}
+select.value = subjects.includes(current) ? current : 'all';
 
 }
 
+function loadSubjects(){
+fillSubjectSelect('quizSubject');
+}
 
-// ==========================
-// GENERATE QUIZ
-// ==========================
+function loadFlashSubjects(){
+fillSubjectSelect('flashSubject');
+}
+
+
+// =====================================
+// ADVANCED QUIZ
+// =====================================
 
 $('generateBtn').addEventListener('click',generateQuiz);
 $('retryBtn').addEventListener('click',generateQuiz);
@@ -581,22 +899,29 @@ $('retryBtn').addEventListener('click',generateQuiz);
 function generateQuiz(){
 
 const subject = $('quizSubject').value;
+const requested = $('questionCount').value;
 
-quizQuestions = notes.filter(n =>
+let available = notes.filter(n=>
 subject === 'all' || n.s === subject
 );
 
-if(quizQuestions.length === 0){
+if(available.length === 0){
 
 $('quizInfo').textContent = 'No notes found. Please add notes first.';
 $('quizArea').classList.add('hidden');
 $('resultArea').classList.add('hidden');
-
 return;
 
 }
 
-quizQuestions = [...quizQuestions].sort(()=>Math.random()-0.5);
+// Shuffle questions
+available.sort(()=>Math.random()-0.5);
+
+const amount = requested === 'all'
+? available.length
+: Number(requested);
+
+quizQuestions = available.slice(0,amount);
 
 qi = 0;
 score = 0;
@@ -611,10 +936,6 @@ loadQuestion();
 
 }
 
-
-// ==========================
-// LOAD QUESTION
-// ==========================
 
 function loadQuestion(){
 
@@ -645,10 +966,6 @@ $('wrongBtn').disabled = false;
 }
 
 
-// ==========================
-// SHOW ANSWER
-// ==========================
-
 $('showAnswerBtn').addEventListener('click',()=>{
 
 if(!$('userAnswer').value.trim()){
@@ -662,182 +979,5 @@ $('showAnswerBtn').disabled = true;
 });
 
 
-// ==========================
-// MARK ANSWER
-// ==========================
-
 $('correctBtn').addEventListener('click',()=>markAnswer(true));
-$('wrongBtn').addEventListener('click',()=>markAnswer(false));
-
-function markAnswer(isCorrect){
-
-if(marked) return;
-
-marked = true;
-
-if(isCorrect){
-score++;
-$('feedback').textContent = 'Marked as Correct!';
-}else{
-$('feedback').textContent = 'Marked as Wrong.';
-}
-
-$('correctBtn').disabled = true;
-$('wrongBtn').disabled = true;
-$('nextBtn').disabled = false;
-
-}
-
-
-// ==========================
-// NEXT QUESTION
-// ==========================
-
-$('nextBtn').addEventListener('click',()=>{
-
-if(!marked) return;
-
-if(qi < quizQuestions.length-1){
-
-qi++;
-loadQuestion();
-
-}else{
-
-finishQuiz();
-
-}
-
-});
-
-
-// ==========================
-// FINISH QUIZ
-// ==========================
-
-function finishQuiz(){
-
-completed++;
-
-try {
-
-localStorage.setItem('quizCompleted',String(completed));
-
-} catch(error) {
-
-alert('Could not save quiz completion count.');
-
-}
-
-updateDashboard();
-
-$('quizArea').classList.add('hidden');
-$('resultArea').classList.remove('hidden');
-
-$('score').textContent = score + ' / ' + quizQuestions.length;
-
-$('resultMessage').textContent =
-'You marked ' + score + ' answers as correct and ' +
-(quizQuestions.length-score) + ' as wrong.';
-
-}
-
-
-// ==========================
-// STUDY TIMER
-// ==========================
-
-function displayTime(){
-
-const min = Math.floor(seconds/60);
-const sec = seconds%60;
-
-$('clock').textContent =
-String(min).padStart(2,'0') + ':' +
-String(sec).padStart(2,'0');
-
-}
-
-
-function startTimer(){
-
-if(interval) return;
-
-const mins = Number($('minutes').value);
-
-if(seconds <= 0){
-
-if(!Number.isFinite(mins) || mins < 1 || mins > 180){
-alert('Enter a time between 1 and 180 minutes.');
-return;
-}
-
-seconds = mins*60;
-displayTime();
-
-}
-
-$('timerMessage').textContent = 'Study session running...';
-
-interval = setInterval(()=>{
-
-if(seconds > 0){
-
-seconds--;
-displayTime();
-
-}else{
-
-pauseTimer();
-$('timerMessage').textContent = 'Study session completed!';
-alert('Study session completed!');
-
-}
-
-},1000);
-
-}
-
-
-function pauseTimer(){
-
-clearInterval(interval);
-interval = null;
-
-$('timerMessage').textContent = 'Timer paused.';
-
-}
-
-
-function resetTimer(){
-
-pauseTimer();
-
-const mins = Number($('minutes').value);
-
-if(!Number.isFinite(mins) || mins < 1 || mins > 180){
-alert('Enter a time between 1 and 180 minutes.');
-return;
-}
-
-seconds = mins*60;
-displayTime();
-
-$('timerMessage').textContent = 'Timer reset.';
-
-}
-
-
-$('startBtn').addEventListener('click',startTimer);
-$('pauseBtn').addEventListener('click',pauseTimer);
-$('resetBtn').addEventListener('click',resetTimer);
-
-
-// ==========================
-// END
-// ==========================
-
-</script>
-
-</body>
-</html>
+$('wrongBtn').addEventListener('click',()=
