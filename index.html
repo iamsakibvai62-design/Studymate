@@ -5,28 +5,125 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StudyMate</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5fa;color:#202b40;font-family:Arial,sans-serif}
-header{background:#244d91;color:white;padding:23px 18px;border-radius:0 0 25px 25px}
+
+body{
+margin:0;
+background:#f2f5fa;
+color:#202b40;
+font-family:Arial,sans-serif;
+}
+
+header{
+background:#244d91;
+color:white;
+padding:23px 18px;
+border-radius:0 0 25px 25px;
+}
+
 header h2{margin:0 0 7px}
-header p{margin:0;color:#dce8ff}
-main{padding:18px;padding-bottom:85px}
-.card{background:white;padding:17px;border-radius:16px;margin-bottom:14px;box-shadow:0 3px 12px #00000009}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{background:white;border-radius:15px;padding:17px 10px;text-align:center;cursor:pointer;border:1px solid #e8edf5}
+header p{margin:5px 0;color:#dce8ff}
+
+main{padding:18px;padding-bottom:90px}
+
+.card{
+background:white;
+padding:17px;
+border-radius:16px;
+margin-bottom:14px;
+box-shadow:0 3px 12px #00000009;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.tile{
+background:white;
+border-radius:15px;
+padding:17px 10px;
+text-align:center;
+cursor:pointer;
+border:1px solid #e8edf5;
+}
+
 .tile b{display:block;margin-top:8px}
-button{background:#244d91;color:white;border:0;padding:11px 16px;border-radius:10px;cursor:pointer}
-input,textarea,select{width:100%;padding:12px;border:1px solid #d5dce8;border-radius:9px;margin:7px 0 12px;font-size:15px}
-nav{position:fixed;bottom:0;background:white;width:100%;display:flex;justify-content:space-around;padding:13px 4px;box-shadow:0 -3px 12px #0001}
-nav span{font-size:12px;cursor:pointer;text-align:center}
+
+button{
+background:#244d91;
+color:white;
+border:0;
+padding:11px 16px;
+border-radius:10px;
+cursor:pointer;
+margin:4px 2px;
+font-size:14px;
+}
+
+button:disabled{
+opacity:.45;
+cursor:not-allowed;
+}
+
+input,textarea,select{
+width:100%;
+padding:12px;
+border:1px solid #d5dce8;
+border-radius:9px;
+margin:7px 0 12px;
+font-size:15px;
+font-family:Arial,sans-serif;
+}
+
+nav{
+position:fixed;
+bottom:0;
+background:white;
+width:100%;
+display:flex;
+justify-content:space-around;
+padding:13px 4px;
+box-shadow:0 -3px 12px #0001;
+z-index:10;
+}
+
+nav span{
+font-size:12px;
+cursor:pointer;
+text-align:center;
+}
+
 h3{margin-top:5px}
 .small{color:#78859a;font-size:13px}
-.hidden{display:none}
+.hidden{display:none!important}
 .note{white-space:pre-wrap;line-height:1.7}
+
+.answer-box{
+background:#f2f5fa;
+padding:14px;
+border-radius:10px;
+line-height:1.7;
+white-space:pre-wrap;
+margin:12px 0;
+}
+
+.correct{background:#198754}
+.wrong,.delete-btn{background:#c0392b}
+
+hr{
+border:0;
+border-top:1px solid #e8edf5;
+margin:18px 0;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>StudyMate 📚</h2>
 <p>Learn smarter, achieve more.</p>
@@ -35,167 +132,712 @@ h3{margin-top:5px}
 </header>
 
 <main>
+
+<!-- HOME -->
 <section id="home">
+
 <div class="card">
 <h3>Welcome, Student!</h3>
 <p class="small">Your personal study dashboard.</p>
+
 <div class="grid">
-<div><h2 id="count">0</h2><p class="small">Saved Notes</p></div>
-<div><h2 id="done">0</h2><p class="small">Quizzes Completed</p></div>
+<div>
+<h2 id="count">0</h2>
+<p class="small">Saved Notes</p>
+</div>
+
+<div>
+<h2 id="done">0</h2>
+<p class="small">Quizzes Completed</p>
 </div>
 </div>
+</div>
+
 <h3>Quick Access</h3>
+
 <div class="grid">
-<div class="tile" onclick="show('notes')">📝<b>My Notes</b></div>
-<div class="tile" onclick="show('add')">➕<b>Add Notes</b></div>
-<div class="tile" onclick="show('quiz')">🧠<b>Quiz</b></div>
-<div class="tile" onclick="show('timer')">⏱️<b>Study Timer</b></div>
+<div class="tile" data-page="notes">📝<b>My Notes</b></div>
+<div class="tile" data-page="add">➕<b>Add Notes</b></div>
+<div class="tile" data-page="quiz">🧠<b>Quiz</b></div>
+<div class="tile" data-page="timer">⏱️<b>Study Timer</b></div>
 </div>
+
 <div class="card" style="margin-top:16px">
 <h3>Today's Goal</h3>
 <p>Focus on learning something new today.</p>
 </div>
+
 </section>
 
+<!-- ADD NOTES -->
 <section id="add" class="hidden">
+
 <div class="card">
 <h3>Add New Note</h3>
+
 <label>Subject</label>
 <input id="subject" placeholder="e.g. Soil Science">
+
 <label>Topic</label>
 <input id="topic" placeholder="Topic name">
+
 <label>Note / Explanation</label>
 <textarea id="content" rows="7" placeholder="Write your notes here..."></textarea>
-<button onclick="saveNote()">Save Note</button>
+
+<button id="saveBtn">Save Note</button>
+<p id="saveMessage" class="small"></p>
+
 </div>
 </section>
 
+<!-- NOTES -->
 <section id="notes" class="hidden">
+
 <h3>My Notes</h3>
-<input id="search" placeholder="Search notes..." oninput="renderNotes()">
+<input id="search" placeholder="Search notes...">
 <div id="noteList"></div>
+
 </section>
 
+<!-- QUIZ -->
 <section id="quiz" class="hidden">
+
 <div class="card">
-<h3>Quick Quiz</h3>
-<p id="question">What is the basic unit of soil structure?</p>
-<div id="answers"></div>
+
+<h3>Self-Test Quiz</h3>
+<p class="small">Test your memory using your saved notes.</p>
+
+<label>Choose Subject</label>
+<select id="quizSubject">
+<option value="all">All Subjects</option>
+</select>
+
+<button id="generateBtn">Generate Quiz</button>
+
+<p id="quizInfo" class="small">Your saved notes will be used to create questions.</p>
+
+<div id="quizArea" class="hidden">
+
+<hr>
+
+<p id="progress" class="small"></p>
+<h3 id="question"></h3>
+
+<label>Write your answer:</label>
+<textarea id="userAnswer" rows="5" placeholder="Write your answer from memory..."></textarea>
+
+<button id="showAnswerBtn">Show Answer</button>
+
+<div id="answerArea" class="hidden">
+
+<h4>Answer from your Notes:</h4>
+<div id="correctAnswer" class="answer-box"></div>
+
+<p class="small">Compare your answer with the note and mark yourself.</p>
+
+<button id="correctBtn" class="correct">Correct</button>
+<button id="wrongBtn" class="wrong">Wrong</button>
+
+</div>
+
 <p id="feedback"></p>
-<button onclick="nextQuestion()">Next Question</button>
+<button id="nextBtn" disabled>Next Question</button>
+
+</div>
+
+<div id="resultArea" class="hidden">
+
+<h3>Quiz Completed!</h3>
+<h2 id="score"></h2>
+<p id="resultMessage"></p>
+<button id="retryBtn">Try Again</button>
+
+</div>
+
 </div>
 </section>
 
+<!-- TIMER -->
 <section id="timer" class="hidden">
+
 <div class="card" style="text-align:center">
+
 <h3>Study Timer</h3>
 <h1 id="clock" style="font-size:55px">25:00</h1>
+
+<label>Minutes</label>
 <input id="minutes" type="number" value="25" min="1" max="180">
-<button onclick="startTimer()">Start</button>
-<button onclick="pauseTimer()">Pause</button>
-<button onclick="resetTimer()">Reset</button>
-<p class="small">Focus on your studies without distraction.</p>
+
+<button id="startBtn">Start</button>
+<button id="pauseBtn">Pause</button>
+<button id="resetBtn">Reset</button>
+
+<p id="timerMessage" class="small">Focus on your studies without distraction.</p>
+
 </div>
 </section>
+
 </main>
 
+<!-- NAVIGATION -->
 <nav>
-<span onclick="show('home')">🏠<br>Home</span>
-<span onclick="show('notes')">📝<br>Notes</span>
-<span onclick="show('add')">➕<br>Add</span>
-<span onclick="show('quiz')">🧠<br>Quiz</span>
-<span onclick="show('timer')">⏱️<br>Timer</span>
+<span data-page="home">🏠<br>Home</span>
+<span data-page="notes">📝<br>Notes</span>
+<span data-page="add">➕<br>Add</span>
+<span data-page="quiz">🧠<br>Quiz</span>
+<span data-page="timer">⏱️<br>Timer</span>
 </nav>
 
 <script>
-let notes=JSON.parse(localStorage.getItem('studyNotes')||'[]');
-let completed=0;
-let questions=[
-{q:"What is the basic unit of soil structure?",a:["Peds","Texture","Sand","Clay"],c:0},
-{q:"Which soil has the largest particles?",a:["Clay","Silt","Sand","Loam"],c:2},
-{q:"What is the scientific study of soil called?",a:["Agronomy","Pedology","Ecology","Botany"],c:1},
-{q:"Which instrument measures soil water tension?",a:["Thermometer","Tensiometer","Barometer","Hygrometer"],c:1}
-];
-let qi=0,answered=false,seconds=1500,interval=null;
 
-document.getElementById('date').textContent=new Date().toDateString();
+// ==========================
+// DATA
+// ==========================
 
-function show(id){
-document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-if(id==='notes')renderNotes();
+const $ = id => document.getElementById(id);
+
+let notes = [];
+let completed = 0;
+
+let quizQuestions = [];
+let qi = 0;
+let score = 0;
+let marked = false;
+
+let seconds = 1500;
+let interval = null;
+
+
+// ==========================
+// LOAD SAVED DATA
+// ==========================
+
+try {
+
+notes = JSON.parse(localStorage.getItem('studyNotes') || '[]');
+
+if(!Array.isArray(notes)) notes = [];
+
+completed = Number(localStorage.getItem('quizCompleted') || 0);
+
+if(!Number.isFinite(completed)) completed = 0;
+
+} catch(error) {
+
+notes = [];
+completed = 0;
+
 }
+
+
+// ==========================
+// INITIAL SETUP
+// ==========================
+
+$('date').textContent = new Date().toDateString();
+
+updateDashboard();
+loadSubjects();
+displayTime();
+
+
+// ==========================
+// NAVIGATION
+// ==========================
+
+document.querySelectorAll('[data-page]').forEach(item => {
+
+item.addEventListener('click', () => {
+
+showPage(item.dataset.page);
+
+});
+
+});
+
+function showPage(id){
+
+document.querySelectorAll('main section').forEach(section => {
+section.classList.add('hidden');
+});
+
+$(id).classList.remove('hidden');
+
+if(id === 'notes') renderNotes();
+
+if(id === 'quiz') loadSubjects();
+
+}
+
+
+// ==========================
+// SAVE NOTES
+// ==========================
+
+$('saveBtn').addEventListener('click',saveNote);
 
 function saveNote(){
-let s=subject.value.trim(),t=topic.value.trim(),c=content.value.trim();
-if(!s||!t||!c){alert('Please fill all fields');return;}
-notes.push({s,t,c});
-localStorage.setItem('studyNotes',JSON.stringify(notes));
-subject.value=topic.value=content.value='';
-update();
-alert('Note saved!');
-show('notes');
+
+const s = $('subject').value.trim();
+const t = $('topic').value.trim();
+const c = $('content').value.trim();
+
+if(!s || !t || !c){
+alert('Please fill all fields.');
+return;
 }
+
+const newNote = {s:s,t:t,c:c};
+
+notes.push(newNote);
+
+try {
+
+localStorage.setItem('studyNotes',JSON.stringify(notes));
+
+} catch(error) {
+
+notes.pop();
+alert('Unable to save note. Please check browser storage.');
+return;
+
+}
+
+$('subject').value = '';
+$('topic').value = '';
+$('content').value = '';
+$('saveMessage').textContent = 'Note saved successfully!';
+
+updateDashboard();
+loadSubjects();
+
+showPage('notes');
+
+}
+
+
+// ==========================
+// SEARCH NOTES
+// ==========================
+
+$('search').addEventListener('input',renderNotes);
+
+
+// ==========================
+// DISPLAY NOTES
+// ==========================
 
 function renderNotes(){
-let q=document.getElementById('search').value.toLowerCase();
-let list=document.getElementById('noteList');
-list.innerHTML='';
-notes.forEach((n,i)=>{
-if((n.s+n.t+n.c).toLowerCase().includes(q)){
-let d=document.createElement('div');
-d.className='card';
-let h=document.createElement('h3');h.textContent=n.t;
-let sub=document.createElement('p');sub.className='small';sub.textContent=n.s;
-let p=document.createElement('p');p.className='note';p.textContent=n.c;
-let b=document.createElement('button');b.textContent='Delete';
-b.onclick=()=>{if(confirm('Delete this note?')){notes.splice(i,1);localStorage.setItem('studyNotes',JSON.stringify(notes));update();renderNotes();}};
-d.append(h,sub,p,b);list.append(d);
-}
-});
+
+const query = $('search').value.toLowerCase();
+const list = $('noteList');
+
+list.innerHTML = '';
+
+if(notes.length === 0){
+
+list.textContent = 'No notes available. Add your first note.';
+return;
+
 }
 
-function update(){
-document.getElementById('count').textContent=notes.length;
-document.getElementById('done').textContent=completed;
-}
-function loadQuestion(){
-answered=false;
-let q=questions[qi];
-document.getElementById('question').textContent=q.q;
-document.getElementById('feedback').textContent='';
-let a=document.getElementById('answers');a.innerHTML='';
-q.a.forEach((v,i)=>{
-let b=document.createElement('button');
-b.textContent=v;b.style.display='block';b.style.margin='10px 0';b.style.width='100%';
-b.onclick=()=>{
-if(answered)return;
-answered=true;
-document.getElementById('feedback').textContent=i===q.c?'Correct!':'Incorrect. Correct answer: '+q.a[q.c];
-if(i===q.c)completed++;
-update();
+notes.forEach((n,index)=>{
+
+if(!(n.s+n.t+n.c).toLowerCase().includes(query)) return;
+
+const card = document.createElement('div');
+card.className = 'card';
+
+const title = document.createElement('h3');
+title.textContent = n.t;
+
+const subject = document.createElement('p');
+subject.className = 'small';
+subject.textContent = n.s;
+
+const content = document.createElement('p');
+content.className = 'note';
+content.textContent = n.c;
+
+const del = document.createElement('button');
+del.textContent = 'Delete';
+del.className = 'delete-btn';
+del.type = 'button';
+
+// DIRECT DELETE CLICK HANDLER
+del.onclick = function(){
+
+deleteNote(index);
+
 };
-a.append(b);
+
+card.append(title,subject,content,del);
+list.appendChild(card);
+
 });
+
 }
-function nextQuestion(){qi=(qi+1)%questions.length;loadQuestion();}
+
+
+// ==========================
+// DELETE NOTE
+// ==========================
+
+function deleteNote(index){
+
+if(!Number.isInteger(index) || index < 0 || index >= notes.length){
+alert('Note not found!');
+return;
+}
+
+if(!confirm('Are you sure you want to delete this note?')){
+return;
+}
+
+const backup = [...notes];
+
+notes.splice(index,1);
+
+try {
+
+localStorage.setItem('studyNotes',JSON.stringify(notes));
+
+updateDashboard();
+loadSubjects();
+renderNotes();
+
+alert('Note deleted successfully!');
+
+} catch(error) {
+
+notes = backup;
+
+alert('Delete failed! Storage error.');
+
+renderNotes();
+
+}
+
+}
+
+
+// ==========================
+// DASHBOARD
+// ==========================
+
+function updateDashboard(){
+
+$('count').textContent = notes.length;
+$('done').textContent = completed;
+
+}
+
+
+// ==========================
+// QUIZ SUBJECTS
+// ==========================
+
+function loadSubjects(){
+
+const select = $('quizSubject');
+const current = select.value || 'all';
+
+select.innerHTML = '';
+
+const all = document.createElement('option');
+all.value = 'all';
+all.textContent = 'All Subjects';
+
+select.appendChild(all);
+
+const subjects = [...new Set(notes.map(n=>n.s))];
+
+subjects.forEach(s=>{
+
+const option = document.createElement('option');
+option.value = s;
+option.textContent = s;
+
+select.appendChild(option);
+
+});
+
+if(subjects.includes(current)){
+select.value = current;
+}else{
+select.value = 'all';
+}
+
+}
+
+
+// ==========================
+// GENERATE QUIZ
+// ==========================
+
+$('generateBtn').addEventListener('click',generateQuiz);
+$('retryBtn').addEventListener('click',generateQuiz);
+
+function generateQuiz(){
+
+const subject = $('quizSubject').value;
+
+quizQuestions = notes.filter(n =>
+subject === 'all' || n.s === subject
+);
+
+if(quizQuestions.length === 0){
+
+$('quizInfo').textContent = 'No notes found. Please add notes first.';
+$('quizArea').classList.add('hidden');
+$('resultArea').classList.add('hidden');
+
+return;
+
+}
+
+quizQuestions = [...quizQuestions].sort(()=>Math.random()-0.5);
+
+qi = 0;
+score = 0;
+
+$('quizInfo').textContent =
+quizQuestions.length + ' questions generated from your notes.';
+
+$('resultArea').classList.add('hidden');
+$('quizArea').classList.remove('hidden');
+
+loadQuestion();
+
+}
+
+
+// ==========================
+// LOAD QUESTION
+// ==========================
+
+function loadQuestion(){
+
+marked = false;
+
+const n = quizQuestions[qi];
+
+$('progress').textContent =
+'Question ' + (qi+1) + ' of ' + quizQuestions.length;
+
+$('question').textContent = 'Explain: ' + n.t;
+
+$('userAnswer').value = '';
+$('correctAnswer').textContent = n.c;
+
+$('answerArea').classList.add('hidden');
+$('feedback').textContent = '';
+
+$('showAnswerBtn').disabled = false;
+$('nextBtn').disabled = true;
+
+$('nextBtn').textContent =
+qi === quizQuestions.length-1 ? 'Finish Quiz' : 'Next Question';
+
+$('correctBtn').disabled = false;
+$('wrongBtn').disabled = false;
+
+}
+
+
+// ==========================
+// SHOW ANSWER
+// ==========================
+
+$('showAnswerBtn').addEventListener('click',()=>{
+
+if(!$('userAnswer').value.trim()){
+alert('Please write your answer first.');
+return;
+}
+
+$('answerArea').classList.remove('hidden');
+$('showAnswerBtn').disabled = true;
+
+});
+
+
+// ==========================
+// MARK ANSWER
+// ==========================
+
+$('correctBtn').addEventListener('click',()=>markAnswer(true));
+$('wrongBtn').addEventListener('click',()=>markAnswer(false));
+
+function markAnswer(isCorrect){
+
+if(marked) return;
+
+marked = true;
+
+if(isCorrect){
+score++;
+$('feedback').textContent = 'Marked as Correct!';
+}else{
+$('feedback').textContent = 'Marked as Wrong.';
+}
+
+$('correctBtn').disabled = true;
+$('wrongBtn').disabled = true;
+$('nextBtn').disabled = false;
+
+}
+
+
+// ==========================
+// NEXT QUESTION
+// ==========================
+
+$('nextBtn').addEventListener('click',()=>{
+
+if(!marked) return;
+
+if(qi < quizQuestions.length-1){
+
+qi++;
+loadQuestion();
+
+}else{
+
+finishQuiz();
+
+}
+
+});
+
+
+// ==========================
+// FINISH QUIZ
+// ==========================
+
+function finishQuiz(){
+
+completed++;
+
+try {
+
+localStorage.setItem('quizCompleted',String(completed));
+
+} catch(error) {
+
+alert('Could not save quiz completion count.');
+
+}
+
+updateDashboard();
+
+$('quizArea').classList.add('hidden');
+$('resultArea').classList.remove('hidden');
+
+$('score').textContent = score + ' / ' + quizQuestions.length;
+
+$('resultMessage').textContent =
+'You marked ' + score + ' answers as correct and ' +
+(quizQuestions.length-score) + ' as wrong.';
+
+}
+
+
+// ==========================
+// STUDY TIMER
+// ==========================
 
 function displayTime(){
-document.getElementById('clock').textContent=
-String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-}
-function startTimer(){
-if(interval)return;
-if(seconds<=0)seconds=Number(minutes.value)*60;
-interval=setInterval(()=>{
-if(seconds>0){seconds--;displayTime();}
-else{pauseTimer();alert('Study session completed!');}
-},1000);
-}
-function pauseTimer(){clearInterval(interval);interval=null;}
-function resetTimer(){pauseTimer();seconds=Number(minutes.value)*60;displayTime();}
 
-update();loadQuestion();displayTime();
+const min = Math.floor(seconds/60);
+const sec = seconds%60;
+
+$('clock').textContent =
+String(min).padStart(2,'0') + ':' +
+String(sec).padStart(2,'0');
+
+}
+
+
+function startTimer(){
+
+if(interval) return;
+
+const mins = Number($('minutes').value);
+
+if(seconds <= 0){
+
+if(!Number.isFinite(mins) || mins < 1 || mins > 180){
+alert('Enter a time between 1 and 180 minutes.');
+return;
+}
+
+seconds = mins*60;
+displayTime();
+
+}
+
+$('timerMessage').textContent = 'Study session running...';
+
+interval = setInterval(()=>{
+
+if(seconds > 0){
+
+seconds--;
+displayTime();
+
+}else{
+
+pauseTimer();
+$('timerMessage').textContent = 'Study session completed!';
+alert('Study session completed!');
+
+}
+
+},1000);
+
+}
+
+
+function pauseTimer(){
+
+clearInterval(interval);
+interval = null;
+
+$('timerMessage').textContent = 'Timer paused.';
+
+}
+
+
+function resetTimer(){
+
+pauseTimer();
+
+const mins = Number($('minutes').value);
+
+if(!Number.isFinite(mins) || mins < 1 || mins > 180){
+alert('Enter a time between 1 and 180 minutes.');
+return;
+}
+
+seconds = mins*60;
+displayTime();
+
+$('timerMessage').textContent = 'Timer reset.';
+
+}
+
+
+$('startBtn').addEventListener('click',startTimer);
+$('pauseBtn').addEventListener('click',pauseTimer);
+$('resetBtn').addEventListener('click',resetTimer);
+
+
+// ==========================
+// END
+// ==========================
+
 </script>
+
 </body>
 </html>
